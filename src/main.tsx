@@ -33,6 +33,7 @@ import {
   type Level,
   available,
   bytes,
+  formatSizeChange,
 } from './lib/model'
 import { standalone } from './lib/report'
 import { type T, label, findingLabel, labels } from './i18n'
@@ -347,7 +348,6 @@ function Review({
       busy(false)
     }
   }
-  const delta = (1 - r.size / source.size) * 100
   const skipped =
     result && selected.includes('images')
       ? source.findings.filter(
@@ -390,12 +390,9 @@ function Review({
                   <ShieldCheck />
                   {t('副本已重新解析', 'Copy rechecked')}
                 </h2>
-                <div className="delta">
+                <div className={r.size > source.size ? 'delta grew' : 'delta'}>
                   {bytes(source.size)} → {bytes(r.size)}{' '}
-                  <strong>
-                    {delta >= 0 ? '−' : '+'}
-                    {Math.abs(delta).toFixed(1)}%
-                  </strong>
+                  <strong>{formatSizeChange(source.size, r.size)}</strong>
                 </div>
                 <details open>
                   <summary>

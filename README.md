@@ -1,6 +1,10 @@
 # Doc Ready Check · 交稿前文档体检
 
-**Word · PowerPoint · Excel · PDF** &nbsp; | &nbsp; 中文 / EN &nbsp; | &nbsp; MIT
+[![CI](https://github.com/Fcp888/doc-ready-check/actions/workflows/deploy-pages.yml/badge.svg?branch=main)](https://github.com/Fcp888/doc-ready-check/actions/workflows/deploy-pages.yml)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-087d72)](https://fcp888.github.io/doc-ready-check/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**Word · PowerPoint · Excel · PDF** &nbsp; | &nbsp; 中文 / EN
 
 在浏览器里找出提交前容易遗漏的批注、私密备注、本机路径、作者信息和大图。先看具体位置，再选择清理项目。生成副本后，重新检查结果，确认剩余风险再下载。
 

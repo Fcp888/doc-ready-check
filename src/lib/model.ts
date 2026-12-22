@@ -64,6 +64,13 @@ export function bytes(n: number) {
       ? (n / 1024).toFixed(1) + ' KB'
       : (n / 1048576).toFixed(2) + ' MB'
 }
+export function formatSizeChange(before: number, after: number) {
+  if (before === after) return '0%'
+  if (before === 0) return '—'
+  const tenths = Math.round((Math.abs(after - before) * 1000) / before)
+  if (tenths === 0) return '0%'
+  return `${after > before ? '+' : '-'}${(tenths / 10).toFixed(1)}%`
+}
 export function preview(s: string) {
   return s.replace(/\s+/g, ' ').trim().slice(0, 200)
 }

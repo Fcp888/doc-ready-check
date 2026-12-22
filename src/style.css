@@ -642,10 +642,13 @@ select {
 .delta strong {
   float: right;
 }
-.warning,
-.app > .warning {
+.delta.grew,
+.warning {
   background: #fff3db;
   color: #88420e;
+}
+.warning,
+.app > .warning {
   border-radius: 12px;
   padding: 16px;
   margin-top: 20px;

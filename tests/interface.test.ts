@@ -2,6 +2,21 @@ import { test, expect, vi } from 'vitest'
 import { demo } from '../src/lib/demo'
 import { standalone } from '../src/lib/report'
 import { inspect } from '../src/lib'
+import { formatSizeChange } from '../src/lib/model'
+
+test.each([
+  [10000, 10000, '0%'],
+  [10000, 9996, '0%'],
+  [10000, 10004, '0%'],
+  [10000, 9995, '-0.1%'],
+  [10000, 10005, '+0.1%'],
+  [800, 700, '-12.5%'],
+  [800, 880, '+10.0%'],
+  [0, 0, '0%'],
+  [0, 1, '—'],
+])('formats a size change from %i to %i bytes as %s', (before, after, label) => {
+  expect(formatSizeChange(before, after)).toBe(label)
+})
 
 test('Chinese default, language switch, file review, preview and return to original', async () => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
