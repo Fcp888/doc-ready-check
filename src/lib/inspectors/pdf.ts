@@ -22,6 +22,18 @@ export function str(o?: PDFObject) {
 }
 export const load = (input: Uint8Array) =>
   PDFDocument.load(input, { updateMetadata: false, throwOnInvalidObject: true })
+function hasByteRange(input: Uint8Array): boolean {
+  const decoder = new TextDecoder('latin1')
+  const chunk = 262144
+  const overlap = 256
+  for (let i = 0; i < input.byteLength; i += chunk - overlap) {
+    const end = Math.min(input.byteLength, i + chunk)
+    if (/\/ByteRange\s*\[/.test(decoder.decode(input.subarray(i, end))))
+      return true
+    if (end === input.byteLength) break
+  }
+  return false
+}
 export function annotations(doc: PDFDocument) {
   return doc.getPages().flatMap((page, i) => {
     const array = get(page.node, 'Annots')
@@ -109,9 +121,7 @@ export async function inspectPDF(input: Uint8Array, name: string) {
       v,
     ),
   )
-  let signed =
-    !!get(doc.catalog, 'Perms') ||
-    /\/ByteRange\s*\[/.test(new TextDecoder('latin1').decode(input))
+  let signed = !!get(doc.catalog, 'Perms') || hasByteRange(input)
   const form = get(doc.catalog, 'AcroForm')
   const visited = new Set<PDFDict>()
   function fields(a: PDFObject | undefined, parent: string) {

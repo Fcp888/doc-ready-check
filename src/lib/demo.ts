@@ -15,32 +15,37 @@ async function artwork() {
   const c = document.createElement('canvas')
   c.width = 2880
   c.height = 1620
-  const ctx = c.getContext('2d')!
-  const img = ctx.createImageData(c.width, c.height)
-  let seed = 71
-  for (let i = 0; i < img.data.length; i += 4) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-    const x = ((i / 4) % c.width) / c.width,
-      y = i / img.data.length
-    const v = (seed >>> 24) / 6 + (y > 0.58 + 0.16 * Math.sin(6 * x) ? 40 : 0)
-    img.data[i] = 9 + v
-    img.data[i + 1] = 62 + 105 * x + v
-    img.data[i + 2] = 87 + 86 * x + v
-    img.data[i + 3] = 255
+  try {
+    const ctx = c.getContext('2d')!
+    const img = ctx.createImageData(c.width, c.height)
+    let seed = 71
+    for (let i = 0; i < img.data.length; i += 4) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+      const x = ((i / 4) % c.width) / c.width,
+        y = i / img.data.length
+      const v = (seed >>> 24) / 6 + (y > 0.58 + 0.16 * Math.sin(6 * x) ? 40 : 0)
+      img.data[i] = 9 + v
+      img.data[i + 1] = 62 + 105 * x + v
+      img.data[i + 2] = 87 + 86 * x + v
+      img.data[i + 3] = 255
+    }
+    ctx.putImageData(img, 0, 0)
+    ctx.fillStyle = 'white'
+    ctx.font = 'bold 144px sans-serif'
+    ctx.fillText('Field Notes   /   Q3', 170, 390)
+    ctx.font = '64px sans-serif'
+    ctx.fillText('STUDIO NORTH     +     RESEARCH', 178, 550)
+    return new Uint8Array(
+      await (
+        await new Promise<Blob>((resolve) =>
+          c.toBlob((b) => resolve(b!), 'image/jpeg', 0.95),
+        )
+      ).arrayBuffer(),
+    )
+  } finally {
+    c.width = 0
+    c.height = 0
   }
-  ctx.putImageData(img, 0, 0)
-  ctx.fillStyle = 'white'
-  ctx.font = 'bold 144px sans-serif'
-  ctx.fillText('Field Notes   /   Q3', 170, 390)
-  ctx.font = '64px sans-serif'
-  ctx.fillText('STUDIO NORTH     +     RESEARCH', 178, 550)
-  return new Uint8Array(
-    await (
-      await new Promise<Blob>((resolve) =>
-        c.toBlob((b) => resolve(b!), 'image/jpeg', 0.95),
-      )
-    ).arrayBuffer(),
-  )
 }
 export async function demo(
   format: Exclude<Format, 'xlsx'>,

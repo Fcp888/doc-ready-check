@@ -93,7 +93,9 @@ export async function inspectOffice(
               ? 'review'
               : 'detail',
           path + ' · ' + (custom ? attr(el, 'name') : key),
-          val,
+          file === 'app' && key === 'TotalTime' && /^\d+$/.test(val)
+            ? `${val} min`
+            : val,
           action,
         )
     }

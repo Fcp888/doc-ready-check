@@ -12,22 +12,27 @@ export async function shrink(
   try {
     const scale = Math.min(1, max / Math.max(img.width, img.height))
     const canvas = document.createElement('canvas')
-    canvas.width = Math.max(1, Math.round(img.width * scale))
-    canvas.height = Math.max(1, Math.round(img.height * scale))
-    const ctx = canvas.getContext('2d', { alpha: true })!
-    ctx.imageSmoothingQuality = 'high'
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, mime, quality),
-    )
-    if (!blob || blob.type !== mime || blob.size >= b.length) return b
-    const out = new Uint8Array(await blob.arrayBuffer())
-    const d = dimensions(out)
-    return d?.type === type &&
-      d.width === canvas.width &&
-      d.height === canvas.height
-      ? out
-      : b
+    const width = Math.max(1, Math.round(img.width * scale))
+    const height = Math.max(1, Math.round(img.height * scale))
+    canvas.width = width
+    canvas.height = height
+    try {
+      const ctx = canvas.getContext('2d', { alpha: true })!
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(img, 0, 0, width, height)
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, mime, quality),
+      )
+      if (!blob || blob.type !== mime || blob.size >= b.length) return b
+      const out = new Uint8Array(await blob.arrayBuffer())
+      const d = dimensions(out)
+      return d?.type === type && d.width === width && d.height === height
+        ? out
+        : b
+    } finally {
+      canvas.width = 0
+      canvas.height = 0
+    }
   } finally {
     img.close()
   }

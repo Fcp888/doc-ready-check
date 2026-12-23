@@ -121,7 +121,14 @@ export async function openPack(data: Uint8Array) {
   const overrides = new Set<string>()
   for (const n of all(types, 'Override')) {
     const p = attr(n, 'PartName').replace(/^\//, '')
-    const target = exists(p) ? p : decodeURI(p)
+    let target = p
+    if (!exists(p)) {
+      try {
+        target = decodeURI(p)
+      } catch {
+        /* invalid percent-encoding */
+      }
+    }
     if (!exists(target) || !attr(n, 'ContentType') || overrides.has(target))
       broken.push(p)
     overrides.add(target)

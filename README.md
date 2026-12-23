@@ -97,6 +97,7 @@ doc-ready-check/
 ├── package.json
 ├── public/mark.svg
 ├── src/
+│   ├── MediaChart.tsx
 │   ├── i18n.ts
 │   ├── main.tsx
 │   ├── style.css
@@ -118,7 +119,8 @@ doc-ready-check/
 │   ├── canvas.test.ts
 │   ├── engine.test.ts
 │   ├── guards.test.ts
-│   └── interface.test.ts
+│   ├── interface.test.ts
+│   └── report.test.ts
 ├── tsconfig.json
 └── vite.config.ts
 ```

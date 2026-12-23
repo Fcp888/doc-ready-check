@@ -201,7 +201,9 @@ function download(
     new Blob([typeof data === 'string' ? data : data.slice()], { type: mime }),
   )
   link.download = name
+  document.body.appendChild(link)
   link.click()
+  link.remove()
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
 }
 function Findings({ r, t }: { r: Report; t: T }) {
