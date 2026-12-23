@@ -19,14 +19,14 @@
 1. 运行下方开发命令，打开终端给出的本地地址。点击「项目提案」生成带演讲者备注、隐藏页、本地文件链接和大图的 PPTX。也可以拖放自己的文件。
 2. 按「敏感」「需复核」「信息」筛选，搜索路径或原文。展开清理项，核对涉及的属性和部件。
 3. 勾选删除备注、隐藏页与压缩图片，选择最长边和 JPEG 质量，点「预览清理副本」。核对实际改动、前后体积和副本复检列表。未缩小的图片保留原样。
-4. 另存 `*.clean.pptx`。注意示例中的本地链接仍在，需用原应用修改。原件和副本都可下载 JSON / 单文件 HTML 报告，或点击 **复制 Markdown 检查摘要**（含敏感/需复核/信息计数、发现项与前后体积）。**媒体大小分布**柱状图会按体积排序列出前 5 大内嵌图片，预览副本时并排对比原件与副本大小。报告与剪贴板内容可能含姓名、路径、正文片段，分享前请检查。
+4. 另存 `*.clean.pptx`。注意示例中的本地链接仍在，需用原应用修改。清理面板支持 **对外发送推荐** / **清空勾选** 一键预设（默认不含可能影响排版的修订接受与图片压缩）。原件和副本都可下载 JSON / 单文件 HTML 报告（含可打印 **交稿前签收清单**），或点击 **复制 Markdown 检查摘要**（含敏感/需复核/信息计数、发现项与前后体积）。**媒体大小分布**柱状图会按体积排序列出前 5 大内嵌图片，预览副本时并排对比原件与副本大小。报告与剪贴板内容可能含姓名、路径、正文片段，分享前请检查。
 
 ## 交稿清单
 
 | 格式 | 检查内容 | 可选清理 |
 | --- | --- | --- |
-| Office 通用 | 核心、扩展与自定义属性，外部关系、宏、嵌入对象、媒体大小与 JPEG / PNG 尺寸 | 作者、最后修改者、公司、经理、文档时间、自定义属性、大图 |
-| Word | 批注与作者、插入删除、隐藏字、页眉页脚、书签、分节纸张和方向、字体、连续空格、混用标点、占位符 | 批注及标记，满足限制的简单修订 |
+| Office 通用 | 核心、扩展与自定义属性（含 `Template` / `TotalTime` 提示）、内嵌缩略图（`docProps/thumbnail.*`）、外部关系、宏、嵌入对象、媒体大小与 JPEG / PNG 尺寸 | 作者、最后修改者、公司、经理、文档时间、自定义属性、缩略图、大图 |
+| Word | 批注与作者、插入删除、修订会话指纹（`w:rsids`）、隐藏字、页眉页脚、书签、分节纸张和方向、字体、连续空格、混用标点、占位符 | 批注及标记，满足限制的简单修订 |
 | PowerPoint | 页数、隐藏页、按实际页序关联的备注、批注、主题与页面字体、全局画幅 | 备注页、传统批注、无复杂引用的隐藏页 |
 | Excel | hidden 与 veryHidden 工作表（含原应用排查指引）、批注、定义名称、外部工作簿 | 传统批注及仅含批注的关联 VML 图形（隐藏表需在 Excel/WPS 确认公式引用后手动处理） |
 | PDF | Info、文档级 XMP、页数、混合尺寸、注释、附件、表单、签名和加密线索 | 全部 Info、文档级 XMP、无回复的 Text 便签及弹窗 |
@@ -48,8 +48,8 @@ A local preflight desk for documents you are about to send. Open a file or gener
 
 | Format | Pre-submission checklist | Optional edits |
 | --- | --- | --- |
-| All Office | Core, extended and custom properties, external relationships, macro indicators, embeddings and largest-first media | Clear identity, dates or custom properties. Re-encode eligible images |
-| DOCX | Comments and authors, revisions, hidden runs, headers, footers, bookmarks, section paper and orientation, fonts, repeated spaces, punctuation, placeholders | Delete comments and markers. Accept plain text edits when safe |
+| All Office | Core, extended and custom properties (incl. `Template` / `TotalTime` clues), embedded thumbnails (`docProps/thumbnail.*`), external relationships, macro indicators, embeddings and largest-first media | Clear identity, dates, custom properties or thumbnails. Re-encode eligible images |
+| DOCX | Comments and authors, revisions, session IDs (`w:rsids`), hidden runs, headers, footers, bookmarks, section paper and orientation, fonts, repeated spaces, punctuation, placeholders | Delete comments and markers. Accept plain text edits when safe |
 | PPTX | Slide count, hidden slides, speaker notes in presentation order, comments, fonts, global aspect ratio | Delete notes pages, traditional comments or eligible hidden slides |
 | XLSX | Hidden and veryHidden sheets (with manual Excel/WPS/VBA inspection guidance), notes, defined names and workbook links | Delete classic comments and related note-only VML (hidden sheets remain untouched) |
 | PDF | Info, document XMP, page sizes, annotations, forms, attachments, encryption and signature indicators | Clear Info, remove catalog XMP or delete Text notes with popups |
@@ -62,7 +62,7 @@ Production loads static assets from the same origin up front. No uploads, teleme
 - **Review scope.** The app parses conventional OOXML parts, checks internal targets, explicit references and content types, and rescans the rebuilt binary. No blanket compatibility guarantee across Office, WPS, LibreOffice or PDF readers. Open the result in the target application before distribution.
 - **Conservative edits.** Word accepts only simple text runs inside paragraph-level insertions and deletions without comments, moves or complex markup. It keeps insertions and drops deletions. Track Changes settings stay intact. Slide sections, custom shows, inbound references, threaded comments or mixed drawing controls can block destructive edits. Slide removal includes private dependent parts and stale presentation statistics.
 - **Compression can be lossy.** JPEG and static PNG over 200 KiB keep their paths and formats. The canvas preserves PNG alpha. Resizing and JPEG encoding can change pixels, color profiles or metadata. Only smaller image encodings replace the originals. The total archive may grow. APNG, SVG, WebP, EMF, images over 40 MP or over 16,384 px on one side are skipped. PDF images are untouched.
-- **Manual checks remain.** Font warnings use a shortlist. PowerPoint uses one global page size. PDF sizes use rotated MediaBox dimensions. Text and link checks are heuristic. Review links, macros, embedded files, hidden sheets, form values, thumbnails, indirect metadata and visible content yourself. This tool does not provide forensic redaction, malware detection, OCR or layout rendering.
+- **Manual checks remain.** Font warnings use a shortlist. PowerPoint uses one global page size. PDF sizes use rotated MediaBox dimensions. Text and link checks are heuristic. Review links, macros, embedded files, hidden sheets, Word `w:rsids` session fingerprints, form values, indirect metadata and visible content yourself. This tool does not provide forensic redaction, malware detection, OCR or layout rendering.
 - **Resource bounds.** 100 MiB input, 12,000 Office files, 300 MiB declared expanded size and 64 MiB XML-related parts. Large documents can block the UI or exhaust memory. Use trusted files.
 
 ## Development

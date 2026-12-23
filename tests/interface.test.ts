@@ -103,4 +103,29 @@ test('report is self-contained and escapes markup in paths, names and values', a
   expect(parsed.querySelectorAll('tbody input')).toHaveLength(
     report.findings.length,
   )
+  expect(parsed.querySelector('.checklist')).toBeTruthy()
+  expect(parsed.querySelectorAll('.checklist input')).toHaveLength(4)
+})
+
+test('preset buttons select privacy removals and clear all checkboxes', async () => {
+  vi.resetModules()
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  document.body.innerHTML = '<div id="root"></div>'
+  const { demo: makeDemo } = await import('../src/lib/demo')
+  const data = await makeDemo('pptx', new Uint8Array([0, 1]))
+  await import('../src/main')
+  const wait = vi.waitFor
+  await wait(() => expect(document.querySelector('.brand')).toBeTruthy())
+  const fileInput = document.querySelector('input[type=file]')!
+  Object.defineProperty(fileInput, 'files', {
+    value: [{ name: 'deck.pptx', size: data.length, arrayBuffer: async () => data.buffer }],
+  })
+  fileInput.dispatchEvent(new Event('change', { bubbles: true }))
+  await wait(() => expect(document.querySelector('.presets')).toBeTruthy())
+  document.querySelector<HTMLButtonElement>('.preset-external')!.click()
+  await wait(() =>
+    expect(document.querySelectorAll('.option input:checked').length).toBeGreaterThanOrEqual(5),
+  )
+  document.querySelectorAll<HTMLButtonElement>('.presets button')[1].click()
+  await wait(() => expect(document.querySelectorAll('.option input:checked')).toHaveLength(0))
 })

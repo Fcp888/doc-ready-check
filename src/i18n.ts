@@ -19,6 +19,7 @@ export const labels: Record<string, [string, string]> = {
     'Accept simple changes (keep insertions, discard deletions)',
   ],
   images: ['压缩 JPEG / PNG', 'Compress JPEG / PNG'],
+  thumbnail: ['移除文档内嵌缩略图', 'Remove embedded preview thumbnail'],
   info: ['清空全部 PDF 信息字段', 'Clear all PDF Info entries'],
   xmp: ['移除文档 XMP 元数据', 'Remove document XMP metadata'],
   sticky: ['删除 PDF 便签和弹窗', 'Delete sticky notes and popups'],
@@ -45,6 +46,8 @@ export const labels: Record<string, [string, string]> = {
   paper: ['页面尺寸', 'Page size'],
   font: ['字体引用', 'Font reference'],
   media: ['媒体', 'Media'],
+  thumbnailItem: ['内嵌缩略图', 'Embedded thumbnail'],
+  rsid: ['修订会话指纹', 'Revision session IDs'],
   pages: ['页数', 'Page count'],
   form: ['表单', 'Form'],
   attachment: ['附件', 'Attachment'],
@@ -107,6 +110,10 @@ export const labels: Record<string, [string, string]> = {
     '含回复关系，请在 PDF 编辑器中删除。',
     'Annotation replies detected. Use a PDF editor.',
   ],
+  sharedThumbnail: [
+    '缩略图被其他部件引用，已阻止自动移除。',
+    'Thumbnail is referenced by another part. Automatic removal blocked.',
+  ],
 }
 export type T = (zh: string, en: string) => string
 export function findingValue(f: Finding, t: T) {
@@ -146,6 +153,7 @@ export const findingLabel = (key: string, t: T) =>
         slides: 'slideCount',
         xmp: 'metadata',
         custom: 'customField',
+        thumbnail: 'thumbnailItem',
       } as Record<string, string>
     )[key] ?? key,
     t,

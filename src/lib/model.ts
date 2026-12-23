@@ -8,6 +8,7 @@ export type Action =
   | 'slides'
   | 'accept'
   | 'images'
+  | 'thumbnail'
   | 'info'
   | 'xmp'
   | 'sticky'

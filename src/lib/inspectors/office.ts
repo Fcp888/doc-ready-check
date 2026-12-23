@@ -17,6 +17,7 @@ import {
   isComment,
   isMedia,
   isNote,
+  isThumbnail,
   simpleEdit,
   metaAction,
 } from '../package'
@@ -88,7 +89,7 @@ export async function inspectOffice(
           custom ? 'custom' : 'meta',
           action === 'identity' || custom
             ? 'risk'
-            : action
+            : action || (file === 'app' && ['Template', 'TotalTime'].includes(key))
               ? 'review'
               : 'detail',
           path + ' · ' + (custom ? attr(el, 'name') : key),
@@ -96,6 +97,18 @@ export async function inspectOffice(
           action,
         )
     }
+  }
+  const thumbnails = new Set<string>([
+    ...paths.filter(isThumbnail),
+    ...edges
+      .filter((e) => !e.external && !e.source && e.type === 'thumbnail')
+      .map((e) => e.target),
+  ])
+  for (const path of thumbnails) {
+    if (!sizes.has(path)) continue
+    const shared = edges.some((e) => !e.external && e.target === path && e.source !== '')
+    if (shared) r.blocked.thumbnail = 'sharedThumbnail'
+    add('thumbnail', 'risk', path, bytes(sizes.get(path)!), 'thumbnail', sizes.get(path)!)
   }
   const deck = format === 'pptx' ? slides(p) : []
   const slideLabel = (target: string) => {
@@ -298,6 +311,11 @@ export async function inspectOffice(
         }
       }
     }
+  }
+  if (format === 'docx' && docs.has('word/settings.xml')) {
+    const rsids = all(docs.get('word/settings.xml'), 'rsid').length
+    if (rsids > 0)
+      add('rsid', 'review', 'word/settings.xml · w:rsids', `${rsids}`)
   }
   if (complex || (edits && comments)) r.blocked.accept = 'complexEdits'
   const mixed = new Set(paper).size > 1

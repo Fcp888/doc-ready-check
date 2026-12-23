@@ -178,6 +178,7 @@ export const isComment = (s: string) =>
   )
 export const isNote = (s: string) => /^ppt\/notesSlides\/[^/]+\.xml$/i.test(s)
 export const isMedia = (s: string) => /^(word|ppt|xl)\/media\//i.test(s)
+export const isThumbnail = (s: string) => /^docProps\/thumbnail\.[^/]+$/i.test(s)
 export function simpleEdit(e: Element) {
   const kind = e.localName
   const word = (n: Element) => n.namespaceURI === e.namespaceURI

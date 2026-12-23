@@ -605,6 +605,30 @@ footer {
 .settings h2 {
   margin-bottom: 18px;
 }
+.presets {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.presets button {
+  flex: 1;
+  justify-content: center;
+  border: 1px solid #cad7df;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  background: white;
+}
+.presets button:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.presets .preset-external {
+  color: var(--teal);
+  background: #f1faf8;
+  border-color: #bedfd8;
+}
 .option,
 .reports {
   padding: 14px 0;

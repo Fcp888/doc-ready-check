@@ -11,6 +11,7 @@ import {
   attr,
   isComment,
   isNote,
+  isThumbnail,
   relPath,
   slides,
   metaAction,
@@ -46,6 +47,19 @@ export async function cleanOffice(input: Uint8Array, r: Report, opts: Options) {
     )
       remove.set(path, 'comments')
     if (has('notes') && isNote(path)) remove.set(path, 'notes')
+  }
+  if (has('thumbnail')) {
+    const thumbnails = new Set<string>([
+      ...paths.filter(isThumbnail),
+      ...edges
+        .filter((e) => !e.external && !e.source && e.type === 'thumbnail')
+        .map((e) => e.target),
+    ])
+    for (const path of thumbnails) {
+      if (edges.some((e) => !e.external && e.target === path && e.source !== ''))
+        throw Error('unsafe')
+      remove.set(path, 'thumbnail')
+    }
   }
   if (has('slides')) {
     for (const slide of slides(p).filter((s) => s.hidden)) {

@@ -512,6 +512,40 @@ function Review({
                   <SlidersHorizontal />
                   {t('清理与压缩', 'Clean & shrink')}
                 </h2>
+                {actions.length > 0 && (
+                  <div className="presets">
+                    <button
+                      type="button"
+                      className="preset-external"
+                      onClick={() =>
+                        setSelected(
+                          actions.filter((a) =>
+                            [
+                              'identity',
+                              'dates',
+                              'custom',
+                              'comments',
+                              'notes',
+                              'slides',
+                              'thumbnail',
+                              'info',
+                              'xmp',
+                              'sticky',
+                            ].includes(a),
+                          ),
+                        )
+                      }
+                    >
+                      {t('对外发送推荐', 'External share')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelected([])}
+                    >
+                      {t('清空勾选', 'Clear')}
+                    </button>
+                  </div>
+                )}
                 {actions.map((a) => {
                   const items = r.findings.filter((f) => f.action === a)
                   return (

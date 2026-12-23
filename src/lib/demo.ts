@@ -98,7 +98,7 @@ export async function demo(
               '<Relationship Id="rId' +
               (i + 1) +
               '" Type="' +
-              (kind === 'metadata/core-properties' ? pkg : office) +
+              (kind.startsWith('metadata/') ? pkg : office) +
               '/' +
               kind +
               '" Target="' +
@@ -113,12 +113,17 @@ export async function demo(
   }
   const word = format === 'docx'
   const main = word ? 'word/document.xml' : 'ppt/presentation.xml'
-  rels('', [
+  const rootRels = [
     ['officeDocument', main],
     ['metadata/core-properties', 'docProps/core.xml'],
     ['extended-properties', 'docProps/app.xml'],
     ['custom-properties', 'docProps/custom.xml'],
-  ])
+  ]
+  if (!word) {
+    rootRels.push(['metadata/thumbnail', 'docProps/thumbnail.jpg'])
+    z.file('docProps/thumbnail.jpg', photo)
+  }
+  rels('', rootRels)
   part(
     'docProps/core.xml',
     '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:creator>Lin Chen</dc:creator><cp:lastModifiedBy>Finance Team</cp:lastModifiedBy><cp:revision>7</cp:revision><dcterms:created xsi:type="dcterms:W3CDTF">2025-05-01T09:00:00Z</dcterms:created></cp:coreProperties>',

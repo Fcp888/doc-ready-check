@@ -295,3 +295,55 @@ test('PDF signature blocks rewriting', async () => {
   expect(s.report.locked).toBe('signed')
   await expect(s.clean(opts('info'))).rejects.toThrow()
 })
+
+test('detects and removes root thumbnail, blocks shared thumbnail', async () => {
+  const s = await inspect(await demo('pptx', jpg), 'deck.pptx')
+  expect(
+    s.report.findings.some(
+      (f) => f.key === 'thumbnail' && f.level === 'risk' && f.location === 'docProps/thumbnail.jpg',
+    ),
+  ).toBe(true)
+  const cleaned = await s.clean(opts('thumbnail'))
+  const pack = await valid(cleaned.data)
+  expect(pack.paths).not.toContain('docProps/thumbnail.jpg')
+  expect(cleaned.report.findings.some((f) => f.key === 'thumbnail')).toBe(false)
+
+  const sharedZip = await JSZip.loadAsync(await demo('pptx', jpg))
+  await edit(
+    sharedZip,
+    'ppt/slides/_rels/slide1.xml.rels',
+    '</Relationships>',
+    '<Relationship Id="rId9" Type="image" Target="../../docProps/thumbnail.jpg"/></Relationships>',
+  )
+  const shared = await inspect(await zipBytes(sharedZip), 'shared.pptx')
+  expect(shared.report.blocked.thumbnail).toBe('sharedThumbnail')
+  await expect(shared.clean(opts('thumbnail'))).rejects.toThrow('unsafe')
+})
+
+test('surfaces Template, TotalTime, and Word w:rsids session IDs as review clues', async () => {
+  const z = await JSZip.loadAsync(await demo('docx', jpg))
+  await edit(
+    z,
+    'docProps/app.xml',
+    '</Properties>',
+    '<Template>CorpTemplate.dotm</Template><TotalTime>42</TotalTime></Properties>',
+  )
+  z.file(
+    'word/settings.xml',
+    '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:rsids><w:rsid w:val="00112233"/><w:rsid w:val="44556677"/></w:rsids></w:settings>',
+  )
+  const s = await inspect(await zipBytes(z), 'brief.docx')
+  expect(
+    s.report.findings.some(
+      (f) => f.key === 'meta' && f.level === 'review' && f.location.endsWith('Template'),
+    ),
+  ).toBe(true)
+  expect(
+    s.report.findings.some(
+      (f) => f.key === 'meta' && f.level === 'review' && f.location.endsWith('TotalTime'),
+    ),
+  ).toBe(true)
+  expect(
+    s.report.findings.find((f) => f.key === 'rsid' && f.level === 'review')?.value,
+  ).toBe('2')
+})
