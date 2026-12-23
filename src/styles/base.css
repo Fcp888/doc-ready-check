@@ -1,0 +1,156 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  font-family: Inter, 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+  color: #192b3d;
+  background: #f6f9fb;
+  font-size: 15px;
+  --teal: #087d72;
+  --teal-dark: #066960;
+  --teal-soft: #f1faf8;
+  --teal-edge: #bedfd8;
+  --line: #dee6ec;
+  --sub: #5b6f80;
+  --surface: #fff;
+  --risk-bg: #fff0f2;
+  --risk-fg: #b32549;
+  --review-bg: #fff4da;
+  --review-fg: #905800;
+  --detail-bg: #eef3f8;
+  --detail-fg: #48637c;
+  --all-bg: #def4ee;
+}
+html,
+body {
+  overflow-x: clip;
+}
+body {
+  min-width: 320px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  transition: 0.18s;
+}
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #55bfad;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.85;
+  flex-shrink: 0;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+}
+small {
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 400;
+}
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+details[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+nav,
+.brand,
+.privacy,
+.lang,
+.promises,
+.promises span,
+.primary,
+.section-title,
+.sample,
+summary,
+footer,
+.filebar,
+.text,
+.tabs,
+.search,
+.settings h2,
+.reports button,
+.warning,
+.busy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.primary {
+  justify-content: center;
+  background: var(--teal);
+  color: white;
+  padding: 14px 26px;
+  border-radius: 10px;
+  font-weight: 600;
+  box-shadow: 0 3px 6px #11645b1a;
+}
+.primary:hover:not(:disabled),
+.drop:hover .primary {
+  background: var(--teal-dark);
+}
+.text {
+  color: var(--teal);
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 16px auto;
+}
+.panel,
+.sample,
+.filebar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 2px 5px #112c4204;
+}
+.risk {
+  --bg: var(--risk-bg);
+  --fg: var(--risk-fg);
+}
+.review {
+  --bg: var(--review-bg);
+  --fg: var(--review-fg);
+}
+.detail {
+  --bg: var(--detail-bg);
+  --fg: var(--detail-fg);
+}
+.all {
+  --bg: var(--all-bg);
+  --fg: var(--teal);
+}

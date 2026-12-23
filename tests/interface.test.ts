@@ -129,3 +129,55 @@ test('preset buttons select privacy removals and clear all checkboxes', async ()
   document.querySelectorAll<HTMLButtonElement>('.presets button')[1].click()
   await wait(() => expect(document.querySelectorAll('.option input:checked')).toHaveLength(0))
 })
+
+test('KPI filtering, category chips, empty-filter reset, quick-toggle sync, and macro error hint', async () => {
+  vi.resetModules()
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  document.body.innerHTML = '<div id="root"></div>'
+  const { demo: makeDemo } = await import('../src/lib/demo')
+  const data = await makeDemo('pptx', new Uint8Array([0, 1]))
+  await import('../src/main')
+  const wait = vi.waitFor
+  await wait(() => expect(document.querySelector('.brand')).toBeTruthy())
+
+  const fileInput = document.querySelector('input[type=file]')!
+  Object.defineProperty(fileInput, 'files', {
+    configurable: true,
+    value: [{ name: 'macro.xlsm', size: 16, arrayBuffer: async () => new Uint8Array(16).buffer }],
+  })
+  fileInput.dispatchEvent(new Event('change', { bubbles: true }))
+  await wait(() =>
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain('.xlsm'),
+  )
+  document.querySelector<HTMLButtonElement>('.warning-close')!.click()
+
+  Object.defineProperty(fileInput, 'files', {
+    configurable: true,
+    value: [{ name: 'triage.pptx', size: data.length, arrayBuffer: async () => data.buffer }],
+  })
+  fileInput.dispatchEvent(new Event('change', { bubbles: true }))
+  await wait(() => expect(document.querySelector('.summary-strip')).toBeTruthy())
+
+  const riskCard = document.querySelector<HTMLButtonElement>('.kpi-card.risk')!
+  riskCard.click()
+  await wait(() => expect(riskCard.getAttribute('aria-pressed')).toBe('true'))
+  expect(document.querySelectorAll('.finding .guidance').length).toBeGreaterThan(0)
+
+  const initialChecked = document.querySelectorAll('.option input:checked').length
+  const unselectedQuick = [...document.querySelectorAll<HTMLButtonElement>('.quick-toggle')].find(
+    (b) => !b.classList.contains('active'),
+  )!
+  unselectedQuick.click()
+  await wait(() =>
+    expect(document.querySelectorAll('.option input:checked').length).toBeGreaterThan(initialChecked),
+  )
+
+  const searchInput = document.querySelector<HTMLInputElement>('.search input')!
+  const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+  nativeSetter.call(searchInput, 'no-such-token-xyz')
+  searchInput.dispatchEvent(new Event('input', { bubbles: true }))
+  await wait(() => expect(document.querySelector('.reset-btn')).toBeTruthy())
+  document.querySelector<HTMLButtonElement>('.reset-btn')!.click()
+  await wait(() => expect(searchInput.value).toBe(''))
+  expect(riskCard.getAttribute('aria-pressed')).toBe('false')
+})

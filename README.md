@@ -97,24 +97,41 @@ doc-ready-check/
 ├── package.json
 ├── public/mark.svg
 ├── src/
-│   ├── MediaChart.tsx
+│   ├── App.tsx
+│   ├── components/
+│   │   ├── CleanPanel.tsx
+│   │   ├── FileIcon.tsx
+│   │   ├── FindingsList.tsx
+│   │   ├── Landing.tsx
+│   │   ├── MediaChart.tsx
+│   │   ├── ReportToolbar.tsx
+│   │   ├── Review.tsx
+│   │   └── SummaryBar.tsx
 │   ├── i18n.ts
+│   ├── lib/
+│   │   ├── cleaners/
+│   │   │   ├── images.ts
+│   │   │   ├── office.ts
+│   │   │   └── pdf.ts
+│   │   ├── demo.ts
+│   │   ├── download.ts
+│   │   ├── guidance.ts
+│   │   ├── index.ts
+│   │   ├── inspectors/
+│   │   │   ├── media.ts
+│   │   │   ├── office.ts
+│   │   │   └── pdf.ts
+│   │   ├── model.ts
+│   │   ├── package.ts
+│   │   └── report.ts
 │   ├── main.tsx
-│   ├── style.css
-│   └── lib/
-│       ├── cleaners/
-│       │   ├── images.ts
-│       │   ├── office.ts
-│       │   └── pdf.ts
-│       ├── inspectors/
-│       │   ├── media.ts
-│       │   ├── office.ts
-│       │   └── pdf.ts
-│       ├── demo.ts
-│       ├── index.ts
-│       ├── model.ts
-│       ├── package.ts
-│       └── report.ts
+│   └── styles/
+│       ├── base.css
+│       ├── landing.css
+│       ├── layout.css
+│       ├── responsive.css
+│       ├── sidebar.css
+│       └── workspace.css
 ├── tests/
 │   ├── canvas.test.ts
 │   ├── engine.test.ts

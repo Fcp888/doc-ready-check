@@ -1,6 +1,6 @@
 import { ChartBar } from 'lucide-react'
-import { bytes, type Report } from './lib/model'
-import type { T } from './i18n'
+import { bytes, type Report } from '../lib/model'
+import type { T } from '../i18n'
 
 function mediaItems(report: Report) {
   const sizes = new Map<string, number>()

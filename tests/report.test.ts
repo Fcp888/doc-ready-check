@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { mediaBreakdown } from '../src/MediaChart'
+import { mediaBreakdown } from '../src/components/MediaChart'
 import { findingValue, type T } from '../src/i18n'
 import { reportFor, type Finding } from '../src/lib/model'
 import { markdownSummary, standalone } from '../src/lib/report'

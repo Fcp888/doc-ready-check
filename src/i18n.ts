@@ -70,6 +70,10 @@ export const labels: Record<string, [string, string]> = {
     '不支持旧版 .doc / .ppt / .xls。请在 Office 或 WPS 中另存为 .docx / .pptx / .xlsx。',
     'Legacy .doc / .ppt / .xls unsupported. Use Save As in Office or WPS to create .docx / .pptx / .xlsx.',
   ],
+  macroUnsupported: [
+    '暂不直接支持含宏格式 .docm / .pptm / .xlsm。如需体检内容，请先在 Office 或 WPS 中另存为 .docx / .pptx / .xlsx（会移除宏）。',
+    'Macro-enabled .docm / .pptm / .xlsm files are not supported yet. Use Save As in Office or WPS to save a macro-free .docx / .pptx / .xlsx copy first.',
+  ],
   unsupported: [
     '请选择 DOCX、PPTX、XLSX 或 PDF。',
     'Choose a DOCX, PPTX, XLSX or PDF.',

@@ -1,0 +1,162 @@
+.settings {
+  padding: 22px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.settings h2 {
+  margin-bottom: 16px;
+}
+.presets {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.presets button {
+  flex: 1;
+  justify-content: center;
+  border: 1px solid #cad7df;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--surface);
+}
+.presets button:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.presets .preset-external {
+  color: var(--teal);
+  background: var(--teal-soft);
+  border-color: var(--teal-edge);
+}
+.settings .preset-note {
+  font-size: 12px;
+  margin: 0 0 12px;
+  color: #6b7f8e;
+}
+.option,
+.reports {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.option label {
+  display: flex;
+  gap: 9px;
+  cursor: pointer;
+  font-weight: 550;
+  line-height: 1.5;
+}
+input[type='checkbox'] {
+  accent-color: var(--teal);
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 3px 0;
+}
+.option details {
+  padding: 5px 0 0 25px;
+}
+.settings summary,
+.settings p,
+.reports small {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.6;
+}
+.settings p {
+  margin: 10px 0;
+}
+.settings .blocked {
+  color: #996112;
+  background: #fff7e6;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+.log {
+  max-height: 215px;
+  overflow: auto;
+}
+.log p {
+  padding: 6px 10px;
+  background: #f6f9fb;
+  border-radius: 7px;
+}
+.settings .primary {
+  width: 100%;
+  margin-top: 14px;
+}
+.reports {
+  margin-top: 22px;
+  padding-bottom: 0;
+}
+.reports > div,
+.selectors {
+  display: flex;
+  gap: 10px;
+  margin: 10px 0;
+}
+.reports button,
+select {
+  border: 1px solid #cad7df;
+  padding: 8px;
+  border-radius: 8px;
+  justify-content: center;
+  background: var(--surface);
+  flex: 1;
+}
+.selectors label {
+  display: grid;
+  flex: 1;
+  font-size: 13px;
+  gap: 4px;
+}
+.reports button:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.reports small {
+  display: block;
+  margin-top: 6px;
+}
+.reports .copy-summary {
+  width: 100%;
+  font-weight: 600;
+  color: var(--teal);
+  background: var(--teal-soft);
+  border-color: var(--teal-edge);
+}
+.reports textarea {
+  width: 100%;
+  margin-top: 8px;
+  resize: vertical;
+  border: 1px solid #cad7df;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 12px;
+}
+.delta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #e9f7f3;
+  color: #09695f;
+  font-weight: 600;
+  margin: 12px 0 8px;
+  padding: 13px;
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.delta.grew {
+  background: #fff3db;
+  color: #88420e;
+}
+.settings .risk-delta {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2f4b5e;
+  margin: 0 0 12px;
+  font-variant-numeric: tabular-nums;
+}
