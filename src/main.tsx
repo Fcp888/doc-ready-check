@@ -18,6 +18,8 @@ import {
   Eye,
   FileText,
   FileJson,
+  Copy,
+  Check,
   RotateCcw,
   FlaskConical,
   X,
@@ -35,8 +37,9 @@ import {
   bytes,
   formatSizeChange,
 } from './lib/model'
-import { standalone } from './lib/report'
-import { type T, label, findingLabel, labels } from './i18n'
+import { markdownSummary, privacyWarning, standalone } from './lib/report'
+import { type T, label, findingLabel, findingValue, labels } from './i18n'
+import { MediaChart } from './MediaChart'
 import './style.css'
 
 const demos = ['docx', 'pptx', 'pdf'] as const
@@ -209,7 +212,7 @@ function Findings({ r, t }: { r: Report; t: T }) {
   const matches = r.findings.filter(
     (f) =>
       (level === 'all' || f.level === level) &&
-      [f.value, f.location, f.key, findingLabel(f.key, t)]
+      [findingValue(f, t), f.location, f.key, findingLabel(f.key, t)]
         .join(' ')
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -257,7 +260,7 @@ function Findings({ r, t }: { r: Report; t: T }) {
               <b>{findingLabel(f.key, t)}</b>
               <small>{f.location}</small>
               <div>
-                {f.value || '—'}
+                {findingValue(f, t) || '—'}
                 {f.bytes !== undefined
                   ? ' (' + f.bytes.toLocaleString() + ' B)'
                   : ''}
@@ -277,10 +280,41 @@ function Findings({ r, t }: { r: Report; t: T }) {
     </div>
   )
 }
-function Reports({ t, r }: { t: T; r: Report }) {
+function Reports({
+  t,
+  r,
+  originalSize,
+}: {
+  t: T
+  r: Report
+  originalSize?: number
+}) {
+  const [status, setStatus] = useState<'idle' | 'copied' | 'manual'>('idle')
+  const fallback = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (status === 'manual') {
+      fallback.current?.focus()
+      fallback.current?.select()
+    }
+    if (status === 'copied') {
+      const timer = window.setTimeout(() => setStatus('idle'), 3000)
+      return () => window.clearTimeout(timer)
+    }
+  }, [status])
+  async function copySummary() {
+    const summary = markdownSummary(r, t, originalSize)
+    try {
+      await navigator.clipboard.writeText(summary)
+      setStatus('copied')
+    } catch {
+      setStatus('manual')
+      fallback.current?.select()
+    }
+  }
   return (
     <div className="reports">
-      <b>{t('下载当前检查报告', 'Download current report')}</b>
+      <b>{t('当前检查报告', 'Current report')}</b>
+      <small id="report-privacy">{privacyWarning(t)}</small>
       <div>
         <button
           onClick={() =>
@@ -305,12 +339,35 @@ function Reports({ t, r }: { t: T; r: Report }) {
           <FileJson /> JSON
         </button>
       </div>
-      <small>
-        {t(
-          '报告含文件名与原文片段，请谨慎分享。',
-          'Reports include names and text snippets. Share carefully.',
-        )}
-      </small>
+      <button
+        className="copy-summary"
+        aria-describedby="report-privacy"
+        onClick={copySummary}
+      >
+        {status === 'copied' ? <Check /> : <Copy />}
+        <span aria-live="polite">
+          {status === 'copied'
+            ? t('已复制 Markdown 摘要', 'Markdown copied')
+            : t('复制 Markdown 检查摘要', 'Copy Markdown Preflight Summary')}
+        </span>
+      </button>
+      {status === 'manual' && (
+        <label>
+          <small role="status">
+            {t(
+              '无法自动复制，请手动复制下方摘要。',
+              'Clipboard unavailable. Copy the selected summary manually.',
+            )}
+          </small>
+          <textarea
+            ref={fallback}
+            readOnly
+            rows={6}
+            onFocus={(e) => e.target.select()}
+            value={markdownSummary(r, t, originalSize)}
+          />
+        </label>
+      )}
     </div>
   )
 }
@@ -381,7 +438,10 @@ function Review({
         </div>
       )}
       <div className="grid">
-        <Findings t={t} r={r} key={String(!!result)} />
+        <div>
+          <MediaChart source={source} copy={result?.report} t={t} />
+          <Findings t={t} r={r} key={String(!!result)} />
+        </div>
         <aside>
           <div className="panel settings">
             {result ? (
@@ -561,7 +621,12 @@ function Review({
                 )}
               </>
             )}
-            <Reports t={t} r={r} />
+            <Reports
+              key={t('zh', 'en') + !!result}
+              t={t}
+              r={r}
+              originalSize={result && source.size}
+            />
           </div>
         </aside>
       </div>

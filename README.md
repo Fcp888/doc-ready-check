@@ -19,7 +19,7 @@
 1. 运行下方开发命令，打开终端给出的本地地址。点击「项目提案」生成带演讲者备注、隐藏页、本地文件链接和大图的 PPTX。也可以拖放自己的文件。
 2. 按「敏感」「需复核」「信息」筛选，搜索路径或原文。展开清理项，核对涉及的属性和部件。
 3. 勾选删除备注、隐藏页与压缩图片，选择最长边和 JPEG 质量，点「预览清理副本」。核对实际改动、前后体积和副本复检列表。未缩小的图片保留原样。
-4. 另存 `*.clean.pptx`。注意示例中的本地链接仍在，需用原应用修改。原件和副本都可下载 JSON 或单文件 HTML 报告。报告可能含姓名、路径、正文片段，分享前请检查。
+4. 另存 `*.clean.pptx`。注意示例中的本地链接仍在，需用原应用修改。原件和副本都可下载 JSON / 单文件 HTML 报告，或点击 **复制 Markdown 检查摘要**（含敏感/需复核/信息计数、发现项与前后体积）。**媒体大小分布**柱状图会按体积排序列出前 5 大内嵌图片，预览副本时并排对比原件与副本大小。报告与剪贴板内容可能含姓名、路径、正文片段，分享前请检查。
 
 ## 交稿清单
 
@@ -28,7 +28,7 @@
 | Office 通用 | 核心、扩展与自定义属性，外部关系、宏、嵌入对象、媒体大小与 JPEG / PNG 尺寸 | 作者、最后修改者、公司、经理、文档时间、自定义属性、大图 |
 | Word | 批注与作者、插入删除、隐藏字、页眉页脚、书签、分节纸张和方向、字体、连续空格、混用标点、占位符 | 批注及标记，满足限制的简单修订 |
 | PowerPoint | 页数、隐藏页、按实际页序关联的备注、批注、主题与页面字体、全局画幅 | 备注页、传统批注、无复杂引用的隐藏页 |
-| Excel | hidden 与 veryHidden 工作表、批注、定义名称、外部工作簿 | 传统批注及仅含批注的关联 VML 图形 |
+| Excel | hidden 与 veryHidden 工作表（含原应用排查指引）、批注、定义名称、外部工作簿 | 传统批注及仅含批注的关联 VML 图形（隐藏表需在 Excel/WPS 确认公式引用后手动处理） |
 | PDF | Info、文档级 XMP、页数、混合尺寸、注释、附件、表单、签名和加密线索 | 全部 Info、文档级 XMP、无回复的 Text 便签及弹窗 |
 
 ### 隐私与边界
@@ -42,7 +42,7 @@
 
 ## English
 
-A local preflight desk for documents you are about to send. Open a file or generate a demo in memory. Filter and search the findings, expand the proposed actions, then preview a rebuilt copy. The preview lists actual edits, measured sizes and findings from a second scan. Download the copy separately or save an original or updated report as JSON or standalone HTML.
+A local preflight desk for documents you are about to send. Open a file or generate a demo in memory. Filter and search the findings, inspect the **Media size breakdown** SVG bar chart (top 5 unpacked media items with before-vs-after bars during copy preview), expand the proposed actions, then preview a rebuilt copy. The preview lists actual edits, measured sizes and findings from a second scan. Download the copy separately, save an original or updated report as JSON or standalone HTML, or use **Copy Markdown Summary** (escaped tables + counts + privacy warning).
 
 **Try the proposal demo.** Remove notes and the hidden slide. Select 1440 px and 75% JPEG quality. Check the media size and look for the surviving local workbook link. Fix that link in PowerPoint before sending.
 
@@ -51,7 +51,7 @@ A local preflight desk for documents you are about to send. Open a file or gener
 | All Office | Core, extended and custom properties, external relationships, macro indicators, embeddings and largest-first media | Clear identity, dates or custom properties. Re-encode eligible images |
 | DOCX | Comments and authors, revisions, hidden runs, headers, footers, bookmarks, section paper and orientation, fonts, repeated spaces, punctuation, placeholders | Delete comments and markers. Accept plain text edits when safe |
 | PPTX | Slide count, hidden slides, speaker notes in presentation order, comments, fonts, global aspect ratio | Delete notes pages, traditional comments or eligible hidden slides |
-| XLSX | Hidden and veryHidden sheets, notes, defined names and workbook links | Delete classic comments and related note-only VML |
+| XLSX | Hidden and veryHidden sheets (with manual Excel/WPS/VBA inspection guidance), notes, defined names and workbook links | Delete classic comments and related note-only VML (hidden sheets remain untouched) |
 | PDF | Info, document XMP, page sizes, annotations, forms, attachments, encryption and signature indicators | Clear Info, remove catalog XMP or delete Text notes with popups |
 
 ### Privacy and verification

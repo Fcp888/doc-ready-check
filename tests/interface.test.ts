@@ -14,9 +14,12 @@ test.each([
   [800, 880, '+10.0%'],
   [0, 0, '0%'],
   [0, 1, '—'],
-])('formats a size change from %i to %i bytes as %s', (before, after, label) => {
-  expect(formatSizeChange(before, after)).toBe(label)
-})
+])(
+  'formats a size change from %i to %i bytes as %s',
+  (before, after, label) => {
+    expect(formatSizeChange(before, after)).toBe(label)
+  },
+)
 
 test('Chinese default, language switch, file review, preview and return to original', async () => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
@@ -43,15 +46,40 @@ test('Chinese default, language switch, file review, preview and return to origi
     expect(button('.filebar h2').textContent).toBe('test.docx'),
   )
   expect(document.querySelectorAll('.option input:checked')).toHaveLength(1)
+  expect(document.querySelectorAll('.media-bar rect')).toHaveLength(1)
+  expect(button('.media-item').textContent).toContain('100.0%')
+  const writeText = vi
+    .fn()
+    .mockResolvedValueOnce(undefined)
+    .mockRejectedValueOnce(new Error('denied'))
+  vi.stubGlobal('navigator', { clipboard: { writeText } })
+  button('.copy-summary').click()
+  await vi.waitFor(() =>
+    expect(button('.copy-summary').textContent).toContain('Markdown copied'),
+  )
+  expect(writeText.mock.calls[0][0]).toContain('Finance Team')
   button('.settings .primary').click()
   await vi.waitFor(() =>
     expect(button('.filebar h2').textContent).toBe('test.clean.docx'),
   )
   expect(button('.log').textContent).toContain('lastModifiedBy')
+  expect(document.querySelectorAll('.media-bar rect')).toHaveLength(2)
+  button('.copy-summary').click()
+  await vi.waitFor(() =>
+    expect(document.querySelector('.reports textarea')).toBeTruthy(),
+  )
+  const manual =
+    document.querySelector<HTMLTextAreaElement>('.reports textarea')!
+  expect(manual.value).toEqual(writeText.mock.calls[1][0])
+  expect(manual.value).toContain('test.clean.docx')
+  expect(manual.value).not.toContain('Finance Team')
+  expect(manual.selectionEnd - manual.selectionStart).toBe(manual.value.length)
+  vi.unstubAllGlobals()
   button('.settings .text').click()
   await vi.waitFor(() =>
     expect(button('.filebar h2').textContent).toBe('test.docx'),
   )
+  expect(document.querySelector('.reports textarea')).toBeNull()
   button('.filebar button').click()
   await vi.waitFor(() =>
     expect(document.querySelectorAll('.sample')).toHaveLength(3),

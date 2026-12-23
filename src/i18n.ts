@@ -1,7 +1,9 @@
+import type { Finding } from './lib/model'
+
 export const labels: Record<string, [string, string]> = {
   risk: ['敏感', 'Sensitive'],
   review: ['需复核', 'Review'],
-  detail: ['信息', 'Details'],
+  detail: ['信息', 'Info'],
   all: ['全部', 'All'],
   identity: [
     '清除作者、修改者、公司和经理',
@@ -107,6 +109,33 @@ export const labels: Record<string, [string, string]> = {
   ],
 }
 export type T = (zh: string, en: string) => string
+export function findingValue(f: Finding, t: T) {
+  if (f.key !== 'sheet' || !['hidden', 'veryHidden'].includes(f.value))
+    return f.value
+  const reason = t(
+    '隐藏的数据仍在文件中。为避免破坏公式引用，自动清理会保留此表及其隐藏状态。',
+    'Hidden data stays in the file. Cleaning preserves this sheet and its visibility to protect formula references.',
+  )
+  const steps =
+    f.value === 'hidden'
+      ? t(
+          '在 Excel 或 WPS 中打开副本，右键单击工作表标签，选择「取消隐藏」并选中此表。',
+          'In a copy, right-click a sheet tab in Excel or WPS, choose Unhide and select this sheet.',
+        )
+      : t(
+          'Excel 的「取消隐藏」列表不显示此表。请在副本中用桌面版 Excel 的 VBA 编辑器选中此表，将 Visible 改为 xlSheetVisible。若 WPS 无法显示，请联系文件所有者。',
+          'Excel’s Unhide list omits this sheet. In a copy, select it in desktop Excel’s VBA editor and set Visible to xlSheetVisible. If WPS cannot show it, ask the workbook owner.',
+        )
+  return [
+    f.value,
+    reason,
+    steps,
+    t(
+      '发送前检查数据，移除敏感内容并复核公式。',
+      'Before sending, review the data, remove sensitive content and check formulas.',
+    ),
+  ].join('\n')
+}
 export const label = (key: string, t: T) =>
   labels[key] ? t(...labels[key]) : key
 export const findingLabel = (key: string, t: T) =>
