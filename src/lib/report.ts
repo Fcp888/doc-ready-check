@@ -74,7 +74,9 @@ export function standalone(r: Report, t: T) {
   const rows = r.findings
     .map(
       (f) =>
-        '<tr><td><input type="checkbox"></td><td class="' +
+        '<tr><td><input type="checkbox" aria-label="' +
+        esc(t('标记已复核：', 'Mark reviewed: ') + findingLabel(f.key, t) + ' · ' + f.location) +
+        '"></td><td class="' +
         f.level +
         '">' +
         esc(label(f.level, t)) +
@@ -90,7 +92,7 @@ export function standalone(r: Report, t: T) {
   return (
     '<!doctype html><html lang="' +
     t('zh', 'en') +
-    '"><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><title>Doc Ready Check</title><style>body{margin:5%;color:#172f3b;font:15px/1.6 system-ui}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:10px;border-bottom:1px solid #ddd;overflow-wrap:anywhere;white-space:pre-wrap}.risk{color:#b1294a}.review{color:#975100}.checklist{margin:20px 0;padding:16px 20px;border:1px solid #d7e2e6;border-radius:10px;background:#f7fbfb;break-inside:avoid}.checklist h3{margin:0 0 8px;font-size:15px}.checklist p{margin:0 0 10px;color:#4a616d;font-size:14px}.checklist ul{margin:0;padding:0;list-style:none}.checklist li{display:flex;align-items:center;gap:8px;padding:4px 0}tr{break-inside:avoid}@media print{body{margin:12mm}.checklist{background:#fff}}</style><h1>Doc Ready Check</h1><h2>' +
+    '"><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><title>Doc Ready Check</title><style>body{margin:5%;color:#172f3b;font:15px/1.6 system-ui}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:10px;border-bottom:1px solid #ddd;overflow-wrap:anywhere;white-space:pre-wrap}.risk{color:#b1294a}.review{color:#975100}.checklist{margin:20px 0;padding:16px 20px;border:1px solid #d7e2e6;border-radius:10px;background:#f7fbfb;break-inside:avoid}.checklist h3{margin:0 0 8px;font-size:15px}.checklist p{margin:0 0 10px;color:#4a616d;font-size:14px}.checklist ul{margin:0;padding:0;list-style:none}.checklist li{padding:4px 0}.checklist label{display:flex;align-items:center;gap:8px;cursor:pointer}tr{break-inside:avoid}@media print{body{margin:12mm}.checklist{background:#fff}}</style><h1>Doc Ready Check</h1><h2>' +
     esc(r.name) +
     ' · ' +
     bytes(r.size) +
@@ -114,7 +116,7 @@ export function standalone(r: Report, t: T) {
     ) +
     '</p><ul>' +
     checklist
-      .map((item) => '<li><input type="checkbox"><span>' + esc(item) + '</span></li>')
+      .map((item) => '<li><label><input type="checkbox"><span>' + esc(item) + '</span></label></li>')
       .join('') +
     '</ul></section><table><thead><tr>' +
     [

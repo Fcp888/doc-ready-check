@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Check, Plus, RotateCcw, Search, X } from 'lucide-react'
 import type { Action, Level, Report } from '../lib/model'
 import {
@@ -45,6 +45,7 @@ export function FindingsList({
 }) {
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(80)
+  const panelId = useId()
   const counts = countByLevel(r)
   const levels = ['all', 'risk', 'review', 'detail'] as const
 
@@ -97,16 +98,32 @@ export function FindingsList({
   return (
     <div className="panel findings">
       <div className="tabs" role="tablist" aria-label={t('按风险等级筛选', 'Filter by severity')}>
-        {levels.map((l) => (
+        {levels.map((l, idx) => (
           <button
             type="button"
+            id={`${panelId}-tab-${l}`}
             role="tab"
             aria-selected={level === l}
+            aria-controls={panelId}
+            tabIndex={level === l ? 0 : -1}
             className={l + ' ' + (level === l ? 'chosen' : '')}
             key={l}
             onClick={() => {
               onLevelChange(l)
               setLimit(80)
+            }}
+            onKeyDown={(e) => {
+              let next = -1
+              if (e.key === 'ArrowRight') next = (idx + 1) % levels.length
+              else if (e.key === 'ArrowLeft') next = (idx - 1 + levels.length) % levels.length
+              else if (e.key === 'Home') next = 0
+              else if (e.key === 'End') next = levels.length - 1
+              if (next < 0) return
+              e.preventDefault()
+              const target = levels[next]
+              onLevelChange(target)
+              setLimit(80)
+              document.getElementById(`${panelId}-tab-${target}`)?.focus()
             }}
           >
             {label(l, t)}{' '}
@@ -171,7 +188,12 @@ export function FindingsList({
           </button>
         )}
       </div>
-      <div className="list">
+      <div
+        className="list"
+        id={panelId}
+        role="tabpanel"
+        aria-labelledby={`${panelId}-tab-${level}`}
+      >
         {matches.slice(0, limit).map((f, i) => {
           const g = findingGuidance(f, r, t)
           const auto = !isCopy && canAutoClean(f, r)

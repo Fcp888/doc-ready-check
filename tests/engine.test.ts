@@ -347,3 +347,50 @@ test('surfaces Template, TotalTime, and Word w:rsids session IDs as review clues
     s.report.findings.find((f) => f.key === 'rsid' && f.level === 'review')?.value,
   ).toBe('2')
 })
+
+test('office edge cases: case-insensitive vanish, zero sldSz height, invalid percent encoding, macro error code', async () => {
+  const { safeDecodeURI } = await import('../src/lib/package')
+  expect(safeDecodeURI('word/%E0%A4%A.xml')).toBe('word/%E0%A4%A.xml')
+  expect(safeDecodeURI('word/a%20b.xml')).toBe('word/a b.xml')
+  await expect(inspect(jpg, 'macro.docm')).rejects.toThrow('macroUnsupported')
+
+  const docZip = await JSZip.loadAsync(await demo('docx', jpg))
+  await edit(
+    docZip,
+    'word/document.xml',
+    '<w:body>',
+    '<w:body><w:p><w:r><w:rPr><w:vanish w:val="FALSE"/><w:vanish w:val="OFF"/></w:rPr><w:t>visible</w:t></w:r></w:p>',
+  )
+  const docReport = (await inspect(await zipBytes(docZip), 'visible.docx')).report
+  expect(docReport.findings.some((f) => f.key === 'hiddenText')).toBe(false)
+
+  const pptZip = await JSZip.loadAsync(await demo('pptx', jpg))
+  const pres = await pptZip.file('ppt/presentation.xml')!.async('string')
+  pptZip.file(
+    'ppt/presentation.xml',
+    pres.replace(/<p:sldSz[^>]*\/>/, '<p:sldSz cx="9144000" cy="0"/>'),
+  )
+  const pptReport = (await inspect(await zipBytes(pptZip), 'zero.pptx')).report
+  const ratio = pptReport.findings.find((f) => f.key === 'ratio')
+  expect(ratio?.level).toBe('review')
+  expect(ratio?.value).toBe('9144000 × 0 EMU')
+})
+
+test('UTF-16 BOM requires both bytes and dangling PDF refs are skipped safely', async () => {
+  const { openPack } = await import('../src/lib/package')
+  const z = await JSZip.loadAsync(await demo('docx', jpg))
+  const badUtf8 = new Uint8Array([0xff, 0x3c, 0x61, 0x2f, 0x3e])
+  z.file('word/custom.xml', badUtf8)
+  await expect(openPack(await zipBytes(z))).rejects.toThrow()
+
+  const pdf = await PDFDocument.create()
+  const page = pdf.addPage()
+  const dangling = pdf.context.nextRef()
+  page.node.set(PDFName.of('Annots'), pdf.context.obj([dangling]))
+  pdf.catalog.set(
+    PDFName.of('AcroForm'),
+    pdf.context.obj({ Fields: [dangling] }),
+  )
+  const s = await inspect(await pdf.save(), 'dangling.pdf')
+  expect(s.report.findings.some((f) => f.key === 'pages')).toBe(true)
+})

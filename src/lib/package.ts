@@ -20,6 +20,13 @@ export function relPath(p: string) {
   const n = p.lastIndexOf('/') + 1
   return p.slice(0, n) + '_rels/' + p.slice(n) + '.rels'
 }
+export function safeDecodeURI(raw: string) {
+  try {
+    return decodeURI(raw)
+  } catch {
+    return raw
+  }
+}
 export function resolve(source: string, target: string) {
   const path = target.split('#')[0]
   if (!path) return source
@@ -52,8 +59,9 @@ export async function openPack(data: Uint8Array) {
   if (paths.length > 12000) throw Error('limit')
   for (const p of paths) {
     const entry = zip.files[p]
-    const size = (entry as unknown as { _data: { uncompressedSize: number } })
-      ._data.uncompressedSize
+    const size =
+      (entry as unknown as { _data?: { uncompressedSize?: number } })._data
+        ?.uncompressedSize ?? -1
     total += size
     if (
       size < 0 ||
@@ -70,7 +78,11 @@ export async function openPack(data: Uint8Array) {
     if (xmlSize > 64 * 1024 * 1024) throw Error('limit')
     const bytes = await zip.files[p].async('uint8array')
     const enc =
-      bytes[0] === 255 ? 'utf-16le' : bytes[0] === 254 ? 'utf-16be' : 'utf-8'
+      bytes[0] === 0xff && bytes[1] === 0xfe
+        ? 'utf-16le'
+        : bytes[0] === 0xfe && bytes[1] === 0xff
+          ? 'utf-16be'
+          : 'utf-8'
     docs.set(p, xml(new TextDecoder(enc, { fatal: true }).decode(bytes)))
   }
   const edges: Edge[] = []
@@ -122,13 +134,7 @@ export async function openPack(data: Uint8Array) {
   for (const n of all(types, 'Override')) {
     const p = attr(n, 'PartName').replace(/^\//, '')
     let target = p
-    if (!exists(p)) {
-      try {
-        target = decodeURI(p)
-      } catch {
-        /* invalid percent-encoding */
-      }
-    }
+    if (!exists(p)) target = safeDecodeURI(p)
     if (!exists(target) || !attr(n, 'ContentType') || overrides.has(target))
       broken.push(p)
     overrides.add(target)

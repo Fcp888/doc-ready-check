@@ -38,14 +38,18 @@ export function annotations(doc: PDFDocument) {
   return doc.getPages().flatMap((page, i) => {
     const array = get(page.node, 'Annots')
     if (!(array instanceof PDFArray)) return []
-    return array
-      .asArray()
-      .map((ref, index) => ({
-        array,
-        index,
-        dict: doc.context.lookup(ref, PDFDict),
-        location: '#' + (i + 1) + ' · ' + (index + 1),
-      }))
+    return array.asArray().flatMap((ref, index) => {
+      const dict = doc.context.lookupMaybe(ref, PDFDict)
+      if (!dict) return []
+      return [
+        {
+          array,
+          index,
+          dict,
+          location: '#' + (i + 1) + ' · ' + (index + 1),
+        },
+      ]
+    })
   })
 }
 export async function inspectPDF(input: Uint8Array, name: string) {
@@ -127,8 +131,8 @@ export async function inspectPDF(input: Uint8Array, name: string) {
   function fields(a: PDFObject | undefined, parent: string) {
     if (!(a instanceof PDFArray)) return
     for (const ref of a.asArray()) {
-      const d = ctx.lookup(ref, PDFDict)
-      if (visited.has(d)) continue
+      const d = ctx.lookupMaybe(ref, PDFDict)
+      if (!d || visited.has(d)) continue
       visited.add(d)
       const field = str(get(d, 'T')),
         type = str(get(d, 'FT'))

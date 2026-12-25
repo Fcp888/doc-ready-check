@@ -13,6 +13,7 @@ export function App() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [session, setSession] = useState<Session>()
+  const [sessionKey, setSessionKey] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const t: T = (zh, enText) => (en ? enText : zh)
 
@@ -60,6 +61,7 @@ export function App() {
         typeof f === 'string' ? demoNames[f] : f.name,
       )
       setSession(next)
+      setSessionKey((k) => k + 1)
       window.scrollTo(0, 0)
     } catch (e) {
       fail(e)
@@ -81,7 +83,7 @@ export function App() {
       onDrop={(e) => {
         e.preventDefault()
         setDrag(false)
-        if (!session) open(e.dataTransfer.files[0])
+        if (e.dataTransfer.files.length) open(e.dataTransfer.files[0])
       }}
     >
       <header>
@@ -145,6 +147,7 @@ export function App() {
       )}
       {session ? (
         <Review
+          key={sessionKey}
           t={t}
           session={session}
           reset={reset}

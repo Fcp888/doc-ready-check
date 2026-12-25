@@ -9,6 +9,7 @@ export async function inspect(
 ): Promise<Session> {
   const ext = name.split('.').pop()?.toLowerCase() as Format
   if (['doc', 'xls', 'ppt'].includes(ext)) throw Error('legacy')
+  if (['docm', 'pptm', 'xlsm'].includes(ext)) throw Error('macroUnsupported')
   if (!['docx', 'xlsx', 'pptx', 'pdf'].includes(ext)) throw Error('unsupported')
   if (input.length > 100 * 1024 * 1024) throw Error('limit')
   if (ext === 'pdf') {

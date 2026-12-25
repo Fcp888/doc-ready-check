@@ -15,6 +15,7 @@ import {
   relPath,
   slides,
   metaAction,
+  safeDecodeURI,
 } from '../package'
 import { inspectOffice } from '../inspectors/office'
 import { shrink } from './images'
@@ -118,7 +119,7 @@ export async function cleanOffice(input: Uint8Array, r: Report, opts: Options) {
   const types = '[Content_Types].xml'
   for (const n of all(docs.get(types), 'Override')) {
     const raw = attr(n, 'PartName').replace(/^\//, '')
-    const path = remove.has(raw) ? raw : decodeURI(raw)
+    const path = remove.has(raw) ? raw : safeDecodeURI(raw)
     if (remove.has(path)) {
       n.remove()
       change(remove.get(path)!, types, path)

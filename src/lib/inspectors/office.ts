@@ -131,9 +131,11 @@ export async function inspectOffice(
     for (const [w, h] of sizes)
       add(
         'ratio',
-        sizes.length !== 1 || !h ? 'review' : 'detail',
+        sizes.length !== 1 || !(h > 0) ? 'review' : 'detail',
         main,
-        w + ' × ' + h + ' EMU · ' + (w / h).toFixed(3) + ':1',
+        h > 0
+          ? w + ' × ' + h + ' EMU · ' + (w / h).toFixed(3) + ':1'
+          : w + ' × ' + h + ' EMU',
       )
     if (!sizes.length) add('ratio', 'review', main, '—')
     const hidden = deck.filter((s) => s.hidden)
@@ -267,7 +269,7 @@ export async function inspectOffice(
             (+attr(e, 'h') * 25.4) / 1440,
           ),
         )
-      if (key === 'vanish' && !/^(0|off|false)$/.test(attr(e, 'val')))
+      if (key === 'vanish' && !/^(0|off|false)$/i.test(attr(e, 'val')))
         add(
           'hiddenText',
           'risk',
